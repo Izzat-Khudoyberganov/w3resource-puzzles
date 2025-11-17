@@ -159,4 +159,318 @@ from orders as A
 join customer as B on A.customer_id=B.customer_id
 where A.purch_amt > (select AVG(purch_amt) from orders)
 
+--13. From the following tables write a SQL query to find those orders that are equal or higher than
+--the average amount of the orders. Return ord_no, purch_amt, ord_date, customer_id and salesman_id.
+
+--select * from orders
+--where purch_amt >= (select AVG(purch_amt) from orders)
+
+--14. Write a query to find the sums of the amounts from the orders table, grouped by date, 
+--and eliminate all dates where the sum was not at least 1000.00 above the maximum order amount for that date.
+
+--select SUM(purch_amt) from orders
+--group by ord_date, purch_amt
+--having purch_amt > 1000
+
+--15. Write a query to extract all data from the customer table if and only if one or more of the customers in the customer
+--table are located in London.
+
+--select * from customer
+--where exists (select * from customer where city = 'London')
+
+
+--16. From the following tables write a SQL query to find salespeople who deal with multiple customers.
+--Return salesman_id, name, city and commission.
+
+--select 
+--	A.salesman_id,  
+--	A.city,
+--	B.name,
+--	B.commission
+--	from customer as A
+--join salesman as B on A.salesman_id = B.salesman_id
+--where A.salesman_id in (
+--	select salesman_id from customer
+--	group by salesman_id
+--	having COUNT(*) > 1
+--)
+
+
+--17. From the following tables write a SQL query to find salespeople who deal with a single customer. 
+--Return salesman_id, name, city and commission.
+
+--select 
+--	A.salesman_id,
+--	A.name,
+--	A.city,
+--	A.commission
+--from salesman as A
+--join customer as B on A.salesman_id = B.salesman_id 
+--where A.salesman_id in (
+--							select salesman_id from customer
+--							group by salesman_id
+--							having COUNT(*) = 1
+--						)
+
+
+--18. From the following tables, write a SQL query to find the salespeople who deal the customers with more than 
+--one order. Return salesman_id, name, city and commission.
+
+
+
+--select 
+--	distinct A.salesman_id,
+--	A.name, 
+--	A.city, 
+--	A.commission 
+--from salesman as A
+--join customer as B on A.salesman_id = B.salesman_id
+--join orders as C on A.salesman_id = C.salesman_id
+--where B.customer_id in (
+--							select customer_id 
+--							from orders
+--							group by customer_id
+--							having COUNT(*) > 1 
+--						)
+
+--19. From the following tables write a SQL query to find all salespeople who are located in any city where 
+--there is at least one customer. Return salesman_id, name, city and commission.
+
+--select 
+--	salesman_id, 
+--	name, 
+--	city, 
+--	commission 
+--from salesman
+--where exists (select  1 from customer where salesman.city = city)
+
+--20. From the following tables write a SQL query to find salespeople whose place of residence matches any city 
+--where customers live. Return salesman_id, name, city and commission.
+
+--select distinct 
+--				A.salesman_id,
+--				A.city, 
+--				A.name, 
+--				A.commission 
+--from salesman as A
+--join customer as B on  A.city = B.city
+
+--select * 
+--from salesman as A
+--where  exists (
+--				select 1
+--				from customer
+--				where A.city = city
+--			   )
+
+--21. From the following tables write a SQL query to find all those salespeople whose names appear 
+--alphabetically lower than the customer’s name. Return salesman_id, name, city, commission.
+
+--select * from salesman as A
+--where exists (
+--				select 1 from customer 
+--				where A.name < customer.cust_name
+--			)
+
+--22. From the following table write a SQL query to find all those customers with a higher grade than all 
+--the customers alphabetically below the city of New York. Return customer_id, cust_name, city, grade, salesman_id.
+
+
+--select * 
+--from customer
+--where grade > ANY(
+--					select grade from customer
+--					where city < 'New York'
+--			  )
+
+--23. From the following table write a SQL query to find all those orders whose order amount exceeds at
+--least one of the orders placed on September 10th 2012. Return ord_no, purch_amt, ord_date, customer_id 
+--and salesman_id.
+
+--select * 
+--from orders as A
+--where exists (
+--				select 1 
+--				from orders as B
+--				where A.ord_date = '2012-09-10'
+--				and A.purch_amt > B.purch_amt
+--			 )
+
+--24. From the following tables write a SQL query to find orders where the order amount is less than the order
+--amount of a customer residing in London City. Return ord_no, purch_amt, ord_date, customer_id and salesman_id.
+
+--SELECT o1.*
+--FROM orders o1
+--WHERE purch_amt < ANY (
+--    SELECT o2.purch_amt
+--    FROM orders o2
+--    JOIN customer c ON o2.customer_id = c.customer_id
+--    WHERE c.city = 'London'
+--);
+
+--25. From the following tables write a SQL query to find those orders where every order amount is less than 
+--the maximum order amount of a customer who lives in London City. Return ord_no, purch_amt, ord_date, customer_id
+--and salesman_id.
+
+--select * 
+--from orders 
+--where purch_amt < (
+--		select MAX(purch_amt) from 
+--		orders as A
+--		join customer as B on A.customer_id = B.customer_id
+--		where city = 'London'
+--)
+
+
+--26. From the following tables write a SQL query to find those customers whose grades are higher than those living
+--in New York City. Return customer_id, cust_name, city, grade and salesman_id.
+
+--select * 
+--from customer
+--where grade > ALL(
+--					select grade from customer
+--					where city = 'New York'
+--				 )
+
+
+--27. From the following tables write a SQL query to calculate the total order amount generated by a salesperson.
+--Salespersons should be from the cities where the customers reside. Return salesperson name, city and total
+--order amount.
+
+--select
+--	A.name, 
+--	A.city, 
+--	sum(C.purch_amt) total_amount 
+--from salesman as A
+--join customer as B on A.city = B.city
+--join orders as C on A.salesman_id = C.salesman_id
+--group by A.name, A.city
+
+--28. From the following tables write a SQL query to find those customers whose grades are not the same as those 
+--who live in London City. Return customer_id, cust_name, city, grade and salesman_id.
+
+
+--select * from customer
+--where grade not in (
+--			select grade from customer
+--			where city = 'London'
+--)
+
+
+--29. From the following tables write a SQL query to find those customers whose grades are different from 
+--those living in Paris. Return customer_id, cust_name, city, grade and salesman_id.
+
+--select * from customer
+--where grade not in (select grade from customer where city = 'Paris')
+
+--30. From the following tables write a SQL query to find all those customers who have different grades than
+--any customer who lives in Dallas City. Return customer_id, cust_name,city, grade and salesman_id.
+
+--select * 
+--from customer
+--where grade 
+--not in (
+--			select grade 
+--			from customer 
+--			where city = 'Dallas'
+--	   )
+
+
+--31. From the following tables write a SQL query to calculate the average price of each 
+--manufacturer's product along with their name. Return Average Price and Company.
+
+--select 
+--	AVG(B.pro_price) as AvaragePrice, 
+--	A.com_name 
+--from company_mast as A
+--join item_mast as B on A.com_id = B.pro_com
+--group by A.com_name
+
+--32. From the following tables write a SQL query to calculate the average price of each 
+--manufacturer's product of 350 or more. Return Average Price and Company.
+
+--select AVG(B.pro_price) as AvaragePrice, A.com_name from company_mast as A
+--join item_mast as B on A.com_id=B.pro_com
+--group by A.com_name
+--having AVG(B.pro_price) >= 350
+
+
+--33. From the following tables, write a SQL query to find the most expensive product of each company. 
+--Return Product Name, Price and Company.
+
+--select *
+--from item_mast as A
+--join company_mast as B on A.pro_com=B.com_id
+--where A.pro_price = (
+--						select MAX(pro_price) 
+--						from item_mast 
+--						where pro_com = A.pro_com
+--					 )
+
+--34. From the following tables write a SQL query to find employees whose last name is Gabriel or Dosio.
+--Return emp_idno, emp_fname, emp_lname and emp_dept.
+
+--select 
+--	emp_idno, 
+--	emp_fname, 
+--	emp_lname, 
+--	emp_dept 
+--from emp_details
+--where emp_lname in ('Gabriel', 'Dosio')
+
+--35. From the following tables, write a SQL query to find the employees who work in department 89 or 63. 
+--Return emp_idno, emp_fname, emp_lname and emp_dept.
+
+--select 
+--	emp_idno, 
+--	emp_fname, 
+--	emp_lname, 
+--	emp_dept 
+--from emp_details
+--where emp_dept in (89, 63)
+
+--36. From the following tables write a SQL query to find those employees who work for the department where
+--the departmental allotment amount is more than Rs. 50000. Return emp_fname and emp_lname.
+
+
+
+--select B.emp_fname, B.emp_lname from emp_department as A
+--join emp_details as B on A.DPT_CODE = B.emp_dept
+--where A.DPT_ALLOTMENT > 50000
+
+--37. From the following tables write a SQL query to find the departments whose sanction amount is higher 
+--than the average sanction amount for all departments. Return dpt_code, dpt_name and dpt_allotment.
+
+--select 
+--	dpt_code,
+--	dpt_name, 
+--	dpt_allotment
+--from emp_department
+--where DPT_ALLOTMENT > (select AVG(DPT_ALLOTMENT) from emp_department)
+
+--38. From the following tables write a SQL query to find which departments have more than two employees.
+--Return dpt_name
+
+--select 
+--	A.DPT_NAME
+--from emp_department as A
+--join emp_details as B on A.DPT_CODE = B.emp_dept
+--group by A.DPT_NAME
+--having COUNT(*) > 2
+
+--39. From the following tables write a SQL query to find the departments with the second lowest sanction 
+--amount. Return emp_fname and emp_lname.
+
+--select 
+--	B.emp_fname, 
+--	B.emp_lname,
+--	A.DPT_NAME
+--from emp_department as A
+--join emp_details as B on A.DPT_CODE = B.emp_dept
+--where A.DPT_ALLOTMENT = (
+--		select MIN(DPT_ALLOTMENT) from emp_department
+--		where DPT_ALLOTMENT > (
+--								select MIN(DPT_ALLOTMENT) from emp_department
+--							  )
+--)
 
