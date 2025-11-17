@@ -1,3 +1,4 @@
+create database w3resource
 --use w3resource
 --go
 
